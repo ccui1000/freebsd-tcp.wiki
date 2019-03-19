@@ -8,5 +8,5 @@ The window growth function of CUBIC uses the following function:
 This new update is different from all previous drafts. However, the current FreeBSD cubic implementation still uses the old formula "t is the elapsed time from the last window reduction".
 
 So a iperf2 test reveals the problem in a network condition: 10ms link delay, 1Gbps link bandwidth, 0.0001 packet drop rate.
-before change: ![cubic issue revealed](https://github.com/ccui1000/freebsd-tcp/blob/stable/11/images/before_change_cubic_cwnd.pdf)
+before change: ![](https://github.com/ccui1000/freebsd-tcp/blob/stable/11/images/before_change_cubic_cwnd.png)
 
