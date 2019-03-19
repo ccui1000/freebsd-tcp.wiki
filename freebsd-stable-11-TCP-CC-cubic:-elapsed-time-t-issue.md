@@ -12,3 +12,6 @@ So a iperf2 test reveals the problem in a network condition: 10ms link delay, 1G
 This [siftr log file](https://github.com/ccui1000/freebsd-tcp/blob/stable/11/test_logs/siftr_693001616.log) shows
 the issue: ![](https://github.com/ccui1000/freebsd-tcp/blob/stable/11/images/before_change_cubic_cwnd.png)
 
+Then, this [siftr log file](https://github.com/ccui1000/freebsd-tcp/blob/stable/11/test_logs/siftr_2050219969.log) shows after applying the [patch](https://github.com/ccui1000/freebsd-tcp/blob/stable/11/test_logs/freebsd_cubic_t_issue.patch), the cwnd growth is: ![](https://github.com/ccui1000/freebsd-tcp/blob/stable/11/images/cwnd_chart_2050219969.png)
+
+However, there still remains some different issues.
