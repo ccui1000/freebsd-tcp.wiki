@@ -1,4 +1,4 @@
-The drafts after draft-ietf-tcpm-cubic-07.txt and the rfc8312 states about "t" in (Eq. 1):
+The drafts after draft-ietf-tcpm-cubic-07.txt and the rfc8312 describe about "t" in (Eq. 1):
 The window growth function of CUBIC uses the following function:
  
    * W(t) = C*(t-K)^3 + W_max (Eq. 1)
