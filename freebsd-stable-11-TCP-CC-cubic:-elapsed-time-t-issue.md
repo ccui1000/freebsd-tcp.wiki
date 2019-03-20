@@ -3,7 +3,7 @@ The window growth function of CUBIC uses the following function:
  
    * W(t) = C*(t-K)^3 + W_max (Eq. 1)
  
-   * where C is a constant fixed to determine the aggressiveness of window growth in high BDP networks, **t is the elapsed time from the last window reduction,**
+   * where C is a constant fixed to determine the aggressiveness of window growth in high BDP networks, **t is the elapsed time from the beginning of the current congestion avoidance,**
 
 This new update is different from all previous drafts. However, the current FreeBSD cubic implementation still uses the old formula "t is the elapsed time from the last window reduction".
 
