@@ -1,11 +1,11 @@
-patch link: [https://reviews.freebsd.org/D24657](https://reviews.freebsd.org/D24657)
+patch link: "D24657":https://reviews.freebsd.org/D24657
 
 Using testbed in Emulab.net. And use FreeBSD head git repository. Latest CUBIC code change is r362580.
 
 testbed network values:
 1Gbps network link, 40ms RTT, 0.00002 loss rate:
 
-before applying the patch ===
+before applying the patch
 root@s1:/mnt # sysctl net.inet.tcp.hostcache.enable=0
 root@s1:/mnt # kldload cc_cubic
 root@s1:/mnt # sysctl net.inet.tcp.cc.algorithm=cubic
@@ -58,7 +58,7 @@ net.inet.siftr.enabled: 1 -> 0
 root@s1:/mnt # ls -lh /var/log/siftr.log
 -rw-r--r--  1 root  wheel    23M Jul 16 10:05 /var/log/siftr.log
 
-Uploaded siftr log file is here: [https://github.com/ccui1000/freebsd-tcp/blob/FreeBSD_head/test_logs/siftr_40ms_0.00002_loss.log.tgz](https://github.com/ccui1000/freebsd-tcp/blob/FreeBSD_head/test_logs/siftr_40ms_0.00002_loss.log.tgz)
+Uploaded siftr log file is here: "siftr_40ms_0.00002_loss.log.tgz":https://github.com/ccui1000/freebsd-tcp/blob/FreeBSD_head/test_logs/siftr_40ms_0.00002_loss.log.tgz
 
 Plotted cwnd and ssthresh on the iperf3 data connection is this:
-![chart](https://github.com/ccui1000/freebsd-tcp/blob/FreeBSD_head/images/cwnd_ssthresh_chart_5202.png)
+"cwnd_ssthresh_chart_5202.png":https://github.com/ccui1000/freebsd-tcp/blob/FreeBSD_head/images/cwnd_ssthresh_chart_5202.png
