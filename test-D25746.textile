@@ -1,0 +1,87 @@
+patch link: "D25746.diff":https://reviews.freebsd.org/file/data/dtseic7cgbn73bclspto/PHID-FILE-ye5loxidp6lutr6s4j4q/D25746.diff
+
+root@s1:/mnt # cd freebsd.git/
+commit 60a9afc2626495b90dfaef1b17769cd4db77b812
+Author: rscheff <rscheff@FreeBSD.org>
+Date:   Tue Jul 21 16:21:52 2020 +0000
+
+    Fix style and comment around concave/convex regions in TCP cubic.
+    
+    In cubic, the concave region is when snd_cwnd starts growing slower
+    towards max_cwnd (cwnd at the time of the congestion event), and
+    the convex region is when snd_cwnd starts to grow faster and
+    eventually appearing like slow-start like growth.
+    
+    PR:             238478
+    Reviewed by:    tuexen (mentor), rgrimes (mentor)
+    Approved by:    tuexen (mentor), rgrimes (mentor)
+    MFC after:      2 weeks
+    Sponsored by:   NetApp, Inc.
+    Differential Revision:  https://reviews.freebsd.org/D24657         << latest CUBIC patch in base code
+    
+root@s1:/mnt # kldload cc_cubic
+root@s1:/mnt # sysctl net.inet.tcp.cc.algorithm=cubic
+
+1Gbps network link, 60ms RTT, 0.00002 loss rate:
+root@s1:/mnt # ping -c 2 r2
+PING r2-link2 (10.1.1.3): 56 data bytes
+64 bytes from 10.1.1.3: icmp_seq=0 ttl=64 time=59.925 ms
+64 bytes from 10.1.1.3: icmp_seq=1 ttl=64 time=59.830 ms          <<
+
+--- r2-link2 ping statistics ---
+2 packets transmitted, 2 packets received, 0.0% packet loss
+round-trip min/avg/max/stddev = 59.830/59.878/59.925/0.047 ms
+
+before patching:
+root@s1:/mnt # kldload siftr
+root@s1:/mnt # sysctl net.inet.siftr.port_filter=5202
+root@s1:/mnt # sysctl net.inet.siftr
+net.inet.siftr.port_filter: 5202
+net.inet.siftr.genhashes: 0
+net.inet.siftr.ppl: 1
+net.inet.siftr.logfile: /var/log/siftr.log
+net.inet.siftr.enabled: 0
+root@s1:/mnt # ll /var/log/siftr.log
+ls: /var/log/siftr.log: No such file or directory
+root@s1:/mnt # sysctl net.inet.siftr.enabled=1
+net.inet.siftr.enabled: 0 -> 1
+
+root@s1:/mnt # iperf3 -B 10.1.1.2 -c r2 --cport 5202 -V -t 30 -i 3
+iperf 3.8.1
+FreeBSD s1.linktestd710.geni.emulab.net 13.0-CURRENT FreeBSD 13.0-CURRENT #0 05581ba9806-c270076(master): Wed Jul 22 19:39:01 MDT 2020     ccui@s1.linktestd710.geni.emulab.net:/mnt/obj/mnt/freebsd.git/amd64.amd64/sys/GENERIC amd64
+Control connection MSS 1460
+Time: Thu, 23 Jul 2020 15:29:45 UTC
+Connecting to host r2, port 5201
+      Cookie: 6l4znrtztnc4uebhcbl2t5ilazejnatbo2av
+      TCP MSS: 1460 (default)
+[  5] local 10.1.1.2 port 5202 connected to 10.1.1.3 port 5201
+Starting Test: protocol: TCP, 1 streams, 131072 byte blocks, omitting 0 seconds, 30 second test, tos 0
+[ ID] Interval           Transfer     Bitrate         Retr  Cwnd
+[  5]   0.00-3.00   sec  73.6 MBytes   206 Mbits/sec    0   3.00 MBytes       
+[  5]   3.00-6.00   sec  69.7 MBytes   195 Mbits/sec    1    320 KBytes       
+[  5]   6.00-9.00   sec  81.3 MBytes   227 Mbits/sec    0   3.00 MBytes       
+[  5]   9.00-12.00  sec  64.2 MBytes   179 Mbits/sec    1   3.00 MBytes       
+[  5]  12.00-15.00  sec  52.4 MBytes   147 Mbits/sec    1   1.38 MBytes       
+[  5]  15.00-18.00  sec  76.4 MBytes   213 Mbits/sec    1   31.3 KBytes       
+[  5]  18.00-21.00  sec  43.8 MBytes   123 Mbits/sec    1   1.78 MBytes       
+[  5]  21.00-24.00  sec  38.1 MBytes   107 Mbits/sec    2   1.78 MBytes       
+[  5]  24.00-27.00  sec  64.2 MBytes   179 Mbits/sec    1   1.78 MBytes       
+[  5]  27.00-30.00  sec  62.7 MBytes   175 Mbits/sec    1   1.79 MBytes       
+- - - - - - - - - - - - - - - - - - - - - - - - -
+Test Complete. Summary Results:
+[ ID] Interval           Transfer     Bitrate         Retr
+[  5]   0.00-30.00  sec   626 MBytes   175 Mbits/sec    9             sender
+[  5]   0.00-30.00  sec   626 MBytes   175 Mbits/sec                  receiver
+CPU Utilization: local/sender 6.4% (1.5%u/5.0%s), remote/receiver 2.6% (0.2%u/2.4%s)
+snd_tcp_congestion cubic
+
+iperf Done.
+root@s1:/mnt # sysctl net.inet.siftr.enabled=0
+net.inet.siftr.enabled: 1 -> 0
+root@s1:/mnt # ll /var/log/siftr.log
+-rw-r--r--  1 root  wheel    26M Jul 23 09:30 /var/log/siftr.log
+
+Uploaded siftr log file is here: "siftr_60ms_0.00002_loss_beforePatch_D25746.log.tgz":https://github.com/ccui1000/freebsd-tcp/blob/FreeBSD_head/test_logs/siftr_60ms_0.00002_loss_beforePatch_D25746.log.tgz
+
+Plotted cwnd and ssthresh on the iperf3 data connection is this:
+"cwnd_ssthresh_chart_5202_beforePatch_D25746.pdf":https://github.com/ccui1000/freebsd-tcp/blob/FreeBSD_head/images/cwnd_ssthresh_chart_5202_beforePatch_D25746.pdf
