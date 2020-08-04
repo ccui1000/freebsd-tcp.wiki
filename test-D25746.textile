@@ -1,4 +1,4 @@
-patch link: "D25746.diff":https://reviews.freebsd.org/file/data/dtseic7cgbn73bclspto/PHID-FILE-ye5loxidp6lutr6s4j4q/D25746.diff
+patch link: "D25746":https://reviews.freebsd.org/D25746
 
 root@s1:/mnt # cd freebsd.git/
 commit 60a9afc2626495b90dfaef1b17769cd4db77b812
